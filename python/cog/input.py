@@ -64,6 +64,8 @@ def Input(
 
     Args:
         default: Default value for the field. Must be an immutable literal value.
+            Not supported for ``Path``/``File`` inputs, whose schema values are
+            URLs that cannot be resolved from a local path.
         description: Human-readable description of the input.
         ge: Minimum value (greater than or equal) for numeric inputs.
         le: Maximum value (less than or equal) for numeric inputs.

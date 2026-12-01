@@ -162,6 +162,11 @@ def _validate_input_constraints(
             else:
                 defaults = [ft.normalize(actual_default)]
 
+    # File inputs cannot have a default: the schema exposes them as URLs, so a
+    # local path default is meaningless to API consumers (see #606).
+    if cog_t in {adt.PrimitiveType.PATH, adt.PrimitiveType.FILE} and defaults:
+        raise ValueError(f"default values are not supported for file inputs: {in_repr}")
+
     numeric_types = {adt.PrimitiveType.FLOAT, adt.PrimitiveType.INTEGER}
 
     # Validate ge/le constraints
@@ -249,6 +254,14 @@ def _create_input_field(
     # Handle raw default values (not FieldInfo)
     if not isinstance(field_info, FieldInfo):
         # It's a raw default value like "world" or 42
+        if (
+            ft.primitive in {adt.PrimitiveType.PATH, adt.PrimitiveType.FILE}
+            and field_info is not None
+        ):
+            raise ValueError(
+                f"default values are not supported for file inputs: "
+                f"{name}: {ft.python_type_name()}"
+            )
         default = ft.normalize(field_info) if field_info is not None else None
         return adt.InputField(name=name, order=order, type=ft, default=default)
 

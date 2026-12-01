@@ -3,7 +3,8 @@ from typing import Annotated, List, Optional
 
 import pytest
 
-from cog import BaseModel, Opaque
+from cog import BaseModel, Input, Opaque
+from cog import Path as CogPath
 from cog import _adt as adt
 from cog._inspector import _create_predictor_info, create_predictor
 
@@ -430,6 +431,65 @@ def test_inspector_accepts_setup_with_none_return_annotation_and_future_annotati
 
     info = create_predictor(module_name, "Runner")
     assert "value" in info.inputs
+
+
+def test_inspector_rejects_field_info_default_for_file_input() -> None:
+    """Path inputs cannot have a default; the schema exposes them as URLs (#606)."""
+
+    class Predictor:
+        def predict(self, image: CogPath = Input(default=CogPath("image.png"))) -> str:
+            return str(image)
+
+    with pytest.raises(
+        ValueError, match="default values are not supported for file inputs"
+    ):
+        _create_predictor_info(
+            "predict", "Predictor", Predictor.predict, "predict", True
+        )
+
+
+def test_inspector_rejects_string_default_for_file_input() -> None:
+    """A string default for a Path input is just as unusable as a Path default (#606)."""
+
+    class Predictor:
+        def predict(self, image: CogPath = Input(default="image.png")) -> str:
+            return str(image)
+
+    with pytest.raises(
+        ValueError, match="default values are not supported for file inputs"
+    ):
+        _create_predictor_info(
+            "predict", "Predictor", Predictor.predict, "predict", True
+        )
+
+
+def test_inspector_rejects_raw_default_for_file_input() -> None:
+    """A bare Path default on the signature is rejected too, not just Input(default=...)."""
+
+    class Predictor:
+        def predict(self, image: CogPath = CogPath("image.png")) -> str:
+            return str(image)
+
+    with pytest.raises(
+        ValueError, match="default values are not supported for file inputs"
+    ):
+        _create_predictor_info(
+            "predict", "Predictor", Predictor.predict, "predict", True
+        )
+
+
+def test_inspector_allows_optional_file_input_without_default() -> None:
+    """Optional Path inputs remain valid as long as they do not define a default."""
+
+    class Predictor:
+        def predict(self, image: Optional[CogPath] = None) -> str:
+            return str(image)
+
+    info = _create_predictor_info(
+        "predict", "Predictor", Predictor.predict, "predict", True
+    )
+    assert info.inputs["image"].type.primitive is adt.PrimitiveType.PATH
+    assert info.inputs["image"].type.repetition is adt.Repetition.OPTIONAL
 
 
 def test_inspector_rejects_predict_with_none_return_annotation_and_future_annotations(
