@@ -48,6 +48,11 @@ def _truncate_filename_bytes(filename: str, length: int) -> str:
     # Split filename and extension
     name, ext = os.path.splitext(filename)
 
+    # An "extension" that leaves no room for the name (e.g. "report.<long text>")
+    # can't be preserved, so truncate the whole filename instead
+    if _len_bytes(ext) >= length - 1:
+        name, ext = filename, ""
+
     # Reserve space for tilde and extension
     max_name_length = length - _len_bytes(ext) - 1
 
