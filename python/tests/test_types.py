@@ -12,6 +12,7 @@ from cog import (
     URLFile,
     streaming,
 )
+from cog.types import get_filename
 
 
 class TestSecret:
@@ -64,6 +65,22 @@ class TestPath:
 
         p = Path("/tmp/test.txt")
         assert isinstance(p, pathlib.PosixPath)
+
+
+class TestGetFilename:
+    """Tests for get_filename."""
+
+    def test_long_name_keeps_extension(self) -> None:
+        filename = get_filename("https://example.com/" + "a" * 300 + ".png")
+
+        assert len(filename.encode("utf-8")) <= 200
+        assert filename.endswith("~.png")
+
+    def test_long_extension_is_truncated(self) -> None:
+        filename = get_filename("https://example.com/report." + "b" * 300)
+
+        assert len(filename.encode("utf-8")) <= 200
+        assert filename.startswith("report.")
 
 
 class TestFile:
