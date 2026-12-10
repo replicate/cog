@@ -155,6 +155,20 @@
     ]
   },
   {
+    "TF": "2.22.0",
+    "TFCPUPackage": "tensorflow==2.22.0",
+    "TFGPUPackage": "tensorflow==2.22.0",
+    "CUDA": "12.5",
+    "CuDNN": "9.10",
+    "Pythons": [
+      "3.10",
+      "3.11",
+      "3.12",
+      "3.13",
+      "3.14"
+    ]
+  },
+  {
     "TF": "2.4.0",
     "TFCPUPackage": "tensorflow==2.4.0",
     "TFGPUPackage": "tensorflow==2.4.0",
@@ -228,6 +242,19 @@
       "3.8",
       "3.9",
       "3.10"
+    ]
+  },
+  {
+    "TF": "cuda13-2.22.0",
+    "TFCPUPackage": "tensorflow==cuda13-2.22.0",
+    "TFGPUPackage": "tensorflow==cuda13-2.22.0",
+    "CUDA": "13.0",
+    "CuDNN": "9.12",
+    "Pythons": [
+      "3.11",
+      "3.12",
+      "3.13",
+      "3.14"
     ]
   }
 ]
