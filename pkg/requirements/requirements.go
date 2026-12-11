@@ -8,6 +8,11 @@ import (
 	"strings"
 )
 
+// inlineCommentRe matches a trailing comment the way pip does: a "#" only
+// starts a comment when it is preceded by whitespace, so URL fragments such as
+// "#egg=", "#subdirectory=" or "#sha256=" are kept.
+var inlineCommentRe = regexp.MustCompile(`\s+#.*$`)
+
 func ReadRequirements(path string) ([]string, error) {
 	re := regexp.MustCompile(`(?m)^\s*-e\s+\.\s*$`)
 
@@ -35,9 +40,7 @@ func ReadRequirements(path string) ([]string, error) {
 			continue
 		}
 
-		if idx := strings.Index(line, "#"); idx >= 0 {
-			line = strings.TrimSpace(line[:idx])
-		}
+		line = strings.TrimSpace(inlineCommentRe.ReplaceAllString(line, ""))
 
 		if line != "" {
 			requirements = append(requirements, line)
