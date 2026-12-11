@@ -24,6 +24,12 @@ func DockerImageName(projectDir string) string {
 		projectName = projectName[:length]
 	}
 
+	// Docker image names can't end with a separator
+	projectName = strings.TrimRight(projectName, "-")
+	if projectName == "" {
+		return strings.TrimSuffix(prefix, "-")
+	}
+
 	if !strings.HasPrefix(projectName, prefix) {
 		projectName = prefix + projectName
 	}
