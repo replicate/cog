@@ -23,3 +23,12 @@ func TestTypeByExtension(t *testing.T) {
 	require.Equal(t, "application/json", TypeByExtension(".json"))
 	require.Equal(t, "application/octet-stream", TypeByExtension(".asdfasdf"))
 }
+
+func TestTypeByExtensionSharedExtension(t *testing.T) {
+	// ".bmp" is listed for both "image/bmp" and "image/x-ms-bmp"; the lookup
+	// must not depend on map iteration order.
+	require.Equal(t, "image/bmp", TypeByExtension(".bmp"))
+	for range 50 {
+		require.Equal(t, "image/bmp", buildExtensionToType()[".bmp"])
+	}
+}
