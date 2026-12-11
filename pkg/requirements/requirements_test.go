@@ -104,6 +104,22 @@ func TestReadRequirementsStripComments(t *testing.T) {
 	require.Equal(t, []string{"torch==2.5.1", "torchvision==2.5.1"}, requirements)
 }
 
+func TestReadRequirementsKeepsURLFragments(t *testing.T) {
+	srcDir := t.TempDir()
+	reqFile := path.Join(srcDir, "requirements.txt")
+	err := os.WriteFile(reqFile, []byte(`git+https://github.com/org/repo.git#subdirectory=python&egg=pkg
+foo @ https://example.com/foo-1.0-py3-none-any.whl#sha256=abc123  # pinned wheel
+`), 0o644)
+	require.NoError(t, err)
+
+	requirements, err := ReadRequirements(reqFile)
+	require.NoError(t, err)
+	require.Equal(t, []string{
+		"git+https://github.com/org/repo.git#subdirectory=python&egg=pkg",
+		"foo @ https://example.com/foo-1.0-py3-none-any.whl#sha256=abc123",
+	}, requirements)
+}
+
 func TestReadRequirementsComplex(t *testing.T) {
 	srcDir := t.TempDir()
 	reqFile := path.Join(srcDir, "requirements.txt")
