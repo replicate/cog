@@ -1,7 +1,9 @@
 package mime
 
 import (
+	"maps"
 	"mime"
+	"slices"
 	"strings"
 )
 
@@ -90,12 +92,19 @@ var typeToExtension = map[string]string{
 	"video/x-msvideo": ".avi",
 }
 
-var extensionToType = map[string]string{}
+var extensionToType = buildExtensionToType()
 
-func init() {
-	for typ, ext := range typeToExtension {
-		extensionToType[ext] = typ
+// buildExtensionToType inverts typeToExtension in sorted order so an extension
+// shared by several types (such as ".bmp") always maps to the same type.
+func buildExtensionToType() map[string]string {
+	out := map[string]string{}
+	for _, typ := range slices.Sorted(maps.Keys(typeToExtension)) {
+		ext := typeToExtension[typ]
+		if _, ok := out[ext]; !ok {
+			out[ext] = typ
+		}
 	}
+	return out
 }
 
 // ExtensionByType returns the file extension associated with the media type typ.
