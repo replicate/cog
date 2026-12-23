@@ -255,9 +255,20 @@ func Build(
 				return "", fmt.Errorf("Failed to generate weights manifest: %w", err)
 			}
 			cachedManifest, _ := weightslegacy.LoadManifest(bp.weightsManifest)
-			changed := cachedManifest == nil || !weightsManifest.Equal(cachedManifest)
-			if changed {
-				if err := buildContextImage(ctx, dockerCommand, dir, weightsDockerfile, imageName+"-weights", secrets, noCache, progressOutput, contextDir, buildContexts, defaultExcludePatterns); err != nil {
+			weightsImageName := imageName + "-weights"
+			rebuild := cachedManifest == nil || !weightsManifest.Equal(cachedManifest)
+			if !rebuild {
+				// Since the manifest was cached, the image may have been pruned or
+				// the model renamed. Without a local image, the runner build
+				// would try to pull it from the registry and fail.
+				exists, err := dockerCommand.ImageExists(ctx, weightsImageName)
+				if err != nil {
+					return "", fmt.Errorf("Failed to check for model weights Docker image: %w", err)
+				}
+				rebuild = !exists
+			}
+			if rebuild {
+				if err := buildContextImage(ctx, dockerCommand, dir, weightsDockerfile, weightsImageName, secrets, noCache, progressOutput, contextDir, buildContexts, defaultExcludePatterns); err != nil {
 					return "", fmt.Errorf("Failed to build model weights Docker image: %w", err)
 				}
 				err := weightsManifest.Save(bp.weightsManifest)
