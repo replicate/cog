@@ -3,9 +3,11 @@ package image
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -19,6 +21,7 @@ import (
 	"github.com/replicate/cog/pkg/docker/dockertest"
 	dockerfilepkg "github.com/replicate/cog/pkg/dockerfile"
 	"github.com/replicate/cog/pkg/dotcog"
+	"github.com/replicate/cog/pkg/registry/registrytest"
 	"github.com/replicate/cog/pkg/schema"
 	"github.com/replicate/cog/pkg/weights/lockfile"
 )
@@ -124,6 +127,9 @@ type recordingCommand struct {
 	*dockertest.MockCommand
 	builds    []command.ImageBuildOptions
 	imageUser string
+
+	localImages    []string
+	imageExistsErr error
 }
 
 func (c *recordingCommand) ImageBuild(ctx context.Context, options command.ImageBuildOptions) (string, error) {
@@ -137,6 +143,86 @@ func (c *recordingCommand) Inspect(ctx context.Context, ref string) (*dockerimag
 		response.Config.User = c.imageUser
 	}
 	return response, err
+}
+
+func (c *recordingCommand) ImageExists(ctx context.Context, ref string) (bool, error) {
+	return slices.Contains(c.localImages, ref), c.imageExistsErr
+}
+
+func TestBuildSeparateWeightsRebuildsWeightsImageWhenNeeded(t *testing.T) {
+	const imageName = "r8.im/test/model"
+	weightsImage := imageName + "-weights"
+
+	tests := []struct {
+		name           string
+		noManifest     bool
+		changeWeights  bool
+		localImages    []string
+		imageExistsErr error
+		wantRebuild    bool
+		wantErr        bool
+	}{
+		{name: "no cached manifest", noManifest: true, localImages: []string{weightsImage}, wantRebuild: true},
+		{name: "unchanged and image exists", localImages: []string{weightsImage}},
+		{name: "unchanged but image missing", wantRebuild: true},
+		{name: "unchanged but built under another name", localImages: []string{"other-weights"}, wantRebuild: true},
+		// The lookup error must not surface here: changed weights are rebuilt without asking Docker.
+		{name: "changed weights", changeWeights: true, imageExistsErr: errors.New("docker unavailable"), wantRebuild: true},
+		{name: "image lookup fails", imageExistsErr: errors.New("docker unavailable"), wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Chdir(dir) // weights are discovered relative to the working directory
+			weightsFile := filepath.Join(dir, "model.bin")
+			require.NoError(t, os.WriteFile(weightsFile, []byte("v1"), 0o644))
+			require.NoError(t, os.Truncate(weightsFile, 10*1024*1024)) // minimum size to count as weights
+
+			dc, err := dotcog.Open(dir)
+			require.NoError(t, err)
+			t.Cleanup(func() { require.NoError(t, dc.Close()) })
+
+			cfg := &config.Config{Build: &config.Build{PythonVersion: "3.12"}}
+			require.NoError(t, cfg.Complete(dir))
+			useCogBaseImage := false
+			build := func(dockerCommand command.Command) error {
+				_, err := Build(t.Context(), cfg, dc, dir, imageName, "cog.yaml", nil, false, true, "false", "plain", "", nil, "",
+					&useCogBaseImage, false, false, false, true, true, nil, dockerCommand, registrytest.NewMockRegistryClient())
+				return err
+			}
+
+			if !tt.noManifest {
+				require.NoError(t, build(&recordingCommand{MockCommand: dockertest.NewMockCommand()}))
+			}
+			if tt.changeWeights {
+				require.NoError(t, os.Truncate(weightsFile, 11*1024*1024))
+			}
+
+			dockerCommand := &recordingCommand{
+				MockCommand:    dockertest.NewMockCommand(),
+				localImages:    tt.localImages,
+				imageExistsErr: tt.imageExistsErr,
+			}
+			err = build(dockerCommand)
+			if tt.wantErr {
+				require.ErrorIs(t, err, tt.imageExistsErr)
+				require.Empty(t, dockerCommand.builds)
+				return
+			}
+			require.NoError(t, err)
+
+			runnerBuild := dockerCommand.builds[len(dockerCommand.builds)-1]
+			require.Contains(t, runnerBuild.DockerfileContents, "FROM "+weightsImage+" AS weights")
+			if tt.wantRebuild {
+				require.Len(t, dockerCommand.builds, 2)
+				require.Equal(t, weightsImage, dockerCommand.builds[0].ImageName)
+				require.Contains(t, dockerCommand.builds[0].DockerfileContents, "COPY model.bin")
+			} else {
+				require.Len(t, dockerCommand.builds, 1)
+			}
+		})
+	}
 }
 
 func TestAddConcurrencyToCustomDockerfileImageBuildsWrapperLayer(t *testing.T) {
