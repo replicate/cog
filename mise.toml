@@ -812,34 +812,13 @@ mkdocs serve -f "$config"
 [tasks."docs:llm"]
 description = "Update LLM documentation (llms.txt)"
 depends = ["docs:cli"]
-sources = ["README.md", "docs/*.md"]
+sources = ["README.md", "docs/*.md", "tools/generate-llms-txt.py"]
 outputs = ["docs/llms.txt"]
-run = """
-#!/usr/bin/env bash
-set -e
-# Concatenate README (minus contributors section) + all docs into llms.txt
-# Use awk instead of sed for cross-platform compatibility (BSD sed vs GNU sed)
-# Only include git-tracked files (docs/ may contain mkdocs-generated copies of CONTRIBUTING.md, README.md)
-(awk '/^## Contributors/{exit} {print}' README.md; for file in $(git ls-files 'docs/*.md'); do printf '\n\n---\n\n' && cat "$file"; done) > docs/llms.txt
-echo "Updated docs/llms.txt"
-"""
+run = "python3 tools/generate-llms-txt.py --write docs/llms.txt $(git ls-files 'docs/*.md')"
 
 [tasks."docs:llm:check"]
 description = "Check that llms.txt is up to date"
-run = """
-#!/usr/bin/env bash
-set -e
-tmpfile=$(mktemp)
-trap 'rm -f "$tmpfile"' EXIT
-# Generate to temp file and compare
-# Only include git-tracked files (docs/ may contain mkdocs-generated copies of CONTRIBUTING.md, README.md)
-(awk '/^## Contributors/{exit} {print}' README.md; for file in $(git ls-files 'docs/*.md'); do printf '\n\n---\n\n' && cat "$file"; done) > "$tmpfile"
-if ! diff -q "$tmpfile" docs/llms.txt > /dev/null 2>&1; then
-  echo "ERROR: docs/llms.txt is out of date. Run 'mise run docs:llm' to update."
-  exit 1
-fi
-echo "docs/llms.txt is up to date"
-"""
+run = "python3 tools/generate-llms-txt.py --check docs/llms.txt $(git ls-files 'docs/*.md')"
 
 [tasks."docs:cli"]
 description = "Generate CLI reference documentation"
