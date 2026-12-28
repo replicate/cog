@@ -96,7 +96,7 @@ $ cog exec python train.py
 ...
 ```
 
-Or, [spin up a Jupyter notebook](docs/notebooks.md):
+Or, [spin up a Jupyter notebook](https://cog.run/notebooks/):
 
 ```console
 $ cog exec -p 8888 jupyter notebook --allow-root --ip=0.0.0.0
@@ -117,7 +117,7 @@ Hit us up if you're interested in using it or want to collaborate with us. Email
 
 ## Prerequisites
 
-- **macOS, Linux or Windows 11**. Cog works on macOS, Linux and Windows 11 with [WSL 2](docs/wsl2/wsl2.md)
+- **macOS, Linux or Windows 11**. Cog works on macOS, Linux and Windows 11 with [WSL 2](https://cog.run/wsl2/wsl2/)
 - **Docker**. Cog uses Docker to create a container for your model. You'll need to [install Docker](https://docs.docker.com/get-docker/) before you can run Cog. If you install Docker Engine instead of Docker Desktop, you will need to [install Buildx](https://docs.docker.com/build/architecture/#buildx) as well.
 
 ## Install
@@ -192,7 +192,7 @@ sudo chmod +x /usr/local/bin/cog
 <details markdown>
   <summary>Windows</summary>
 
-Cog does not natively support Windows, but you can run it on Windows 11 using [WSL 2](docs/wsl2/wsl2.md). Once WSL 2 is set up, follow the Linux installation instructions above.
+Cog does not natively support Windows, but you can run it on Windows 11 using [WSL 2](https://cog.run/wsl2/wsl2/). Once WSL 2 is set up, follow the Linux installation instructions above.
 
 </details>
 
@@ -219,20 +219,20 @@ Otherwise, you can upgrade to the latest version by running the same commands yo
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up a development environment and build from source.
+See [CONTRIBUTING.md](https://cog.run/CONTRIBUTING/) for how to set up a development environment and build from source.
 
 ## Next steps
 
-- [Get started with an example model](docs/getting-started.md)
-- [Get started with your own model](docs/getting-started-own-model.md)
-- [Using Cog with notebooks](docs/notebooks.md)
-- [Using Cog with Windows 11](docs/wsl2/wsl2.md)
-- [Browse the example models in this repo](docs/examples.md)
-- [Deploy models with Cog](docs/deploy.md)
-- [`cog.yaml` reference](docs/yaml.md) to learn how to define your model's environment
-- [Run interface reference](docs/python.md) to learn how the `Runner` interface works
-- [Training interface reference](docs/training.md) to learn how to add a fine-tuning API to your model
-- [HTTP API reference](docs/http.md) to learn how to use the HTTP API that models serve
+- [Get started with an example model](https://cog.run/getting-started/)
+- [Get started with your own model](https://cog.run/getting-started-own-model/)
+- [Using Cog with notebooks](https://cog.run/notebooks/)
+- [Using Cog with Windows 11](https://cog.run/wsl2/wsl2/)
+- [Browse the example models in this repo](https://cog.run/examples/)
+- [Deploy models with Cog](https://cog.run/deploy/)
+- [`cog.yaml` reference](https://cog.run/yaml/) to learn how to define your model's environment
+- [Run interface reference](https://cog.run/python/) to learn how the `Runner` interface works
+- [Training interface reference](https://cog.run/training/) to learn how to add a fine-tuning API to your model
+- [HTTP API reference](https://cog.run/http/) to learn how to use the HTTP API that models serve
 
 ## Need help?
 
@@ -269,11 +269,11 @@ The entire list of available base images can be viewed at [https://r8.im/v2/cog-
 
 The `--use-cog-base-image` flag controls whether Cog uses a prebuilt base image. It is **enabled by default** on the following commands:
 
-- [`cog build`](cli.md#cog-build)
-- [`cog push`](cli.md#cog-push)
-- [`cog run`](cli.md#cog-run)
-- [`cog serve`](cli.md#cog-serve)
-- [`cog exec`](cli.md#cog-exec)
+- [`cog build`](https://cog.run/cli/#cog-build)
+- [`cog push`](https://cog.run/cli/#cog-push)
+- [`cog run`](https://cog.run/cli/#cog-run)
+- [`cog serve`](https://cog.run/cli/#cog-serve)
+- [`cog exec`](https://cog.run/cli/#cog-exec)
 
 Since it's on by default, you don't need to pass any flags:
 
@@ -707,8 +707,8 @@ The server inside Cog containers is **coglet**, a Rust-based inference server
 that handles HTTP requests, worker process management, and run execution.
 
 This guide assumes you have a model packaged with Cog.
-If you don't, [follow our getting started guide](getting-started-own-model.md),
-or start from one of the [examples in the Cog repository](examples.md).
+If you don't, [follow our getting started guide](https://cog.run/getting-started-own-model/),
+or start from one of the [examples in the Cog repository](https://cog.run/examples/).
 
 ## Build a Docker image
 
@@ -979,7 +979,7 @@ The server exposes a `GET /health-check` endpoint that returns the current statu
 curl http://localhost:5001/health-check
 ```
 
-The response includes a `status` field with values like `STARTING`, `READY`, `BUSY`, `SETUP_FAILED`, or `DEFUNCT`. See the [HTTP API reference](http.md#get-health-check) for full details.
+The response includes a `status` field with values like `STARTING`, `READY`, `BUSY`, `SETUP_FAILED`, or `DEFUNCT`. See the [HTTP API reference](https://cog.run/http/#get-health-check) for full details.
 
 ## Stop the server
 
@@ -1006,7 +1006,7 @@ class Runner(cog.BaseRunner):
         return "hello world"
 ```
 
-The deprecated [`concurrency.max`](yaml.md#concurrency) field in `cog.yaml` is still supported and takes precedence over the decorator by baking `COG_MAX_CONCURRENCY` into the image.
+The deprecated [`concurrency.max`](https://cog.run/yaml/#concurrency) field in `cog.yaml` is still supported and takes precedence over the decorator by baking `COG_MAX_CONCURRENCY` into the image.
 
 ## Environment variables
 
@@ -1015,13 +1015,13 @@ You can configure runtime behavior with environment variables:
 - `COG_SETUP_TIMEOUT`: Maximum time in seconds for the `setup()` method (default: no timeout).
 - `COG_MAX_CONCURRENCY`: Number of concurrent prediction slots (default: 1). Overrides both `@cog.concurrent` and deprecated `cog.yaml` concurrency.
 
-See the [environment variables reference](environment.md) for the full list.
+See the [environment variables reference](https://cog.run/environment/) for the full list.
 
 ## Next steps
 
-- [HTTP API reference](http.md) for full endpoint documentation
-- [Private registries](private-package-registry.md) for using private Python package registries
-- [`cog.yaml` reference](yaml.md) for configuration options
+- [HTTP API reference](https://cog.run/http/) for full endpoint documentation
+- [Private registries](https://cog.run/private-package-registry/) for using private Python package registries
+- [`cog.yaml` reference](https://cog.run/yaml/) for configuration options
 
 
 ---
@@ -1396,20 +1396,20 @@ For a quick summary of every example in the tree, see
 
 # Getting started with your own model
 
-This guide will show you how to put your own machine learning model in a Docker image using Cog. If you haven't got a model to try out, you'll want to follow the [main getting started guide](getting-started.md).
+This guide will show you how to put your own machine learning model in a Docker image using Cog. If you haven't got a model to try out, you'll want to follow the [main getting started guide](https://cog.run/getting-started/).
 
 ## Prerequisites
 
-- **Cog**. If you haven't already installed Cog, follow the [install instructions in the README](../README.md#install).
-- **macOS, Linux, or Windows 11**. Cog works on macOS and Linux. It also works on Windows 11 with [WSL 2](wsl2/wsl2.md).
+- **Cog**. If you haven't already installed Cog, follow the [install instructions in the README](https://cog.run/#install).
+- **macOS, Linux, or Windows 11**. Cog works on macOS and Linux. It also works on Windows 11 with [WSL 2](https://cog.run/wsl2/wsl2/).
 - **Docker**. Cog uses Docker to create a container for your model. You'll need to [install Docker](https://docs.docker.com/get-docker/) before you can run Cog.
 
 ## Initialization
 
 To configure your project for use with Cog, you'll need to add two files:
 
-- [`cog.yaml`](yaml.md) defines system requirements, Python package dependencies, etc
-- [`run.py`](python.md) describes the run interface for your model
+- [`cog.yaml`](https://cog.run/yaml/) defines system requirements, Python package dependencies, etc
+- [`run.py`](https://cog.run/python/) describes the run interface for your model
 
 Use the `cog init` command to generate these files in your project:
 
@@ -1454,9 +1454,9 @@ Type "help", "copyright", "credits" or "license" for more information.
 
 This is handy for ensuring a consistent environment for development or training.
 
-By default, Cog builds on top of a [prebuilt base image](base-images.md) that includes Python and common system libraries. This speeds up builds and reduces cold boot times when you deploy with `cog push`.
+By default, Cog builds on top of a [prebuilt base image](https://cog.run/base-images/) that includes Python and common system libraries. This speeds up builds and reduces cold boot times when you deploy with `cog push`.
 
-With `cog.yaml`, you can also install system packages and other things. [Take a look at the full reference to see what else you can do.](yaml.md)
+With `cog.yaml`, you can also install system packages and other things. [Take a look at the full reference to see what else you can do.](https://cog.run/yaml/)
 
 ## Define how to run your model
 
@@ -1505,7 +1505,7 @@ You can provide more information about the input with the `Input()` function, as
 - `choices`: For `str` or `int` types, a list of possible values for this input.
 - `deprecated`: Mark this input as deprecated with a message explaining what to use instead.
 
-There are some more advanced options you can pass, too. For more details, [take a look at the run interface documentation](python.md).
+There are some more advanced options you can pass, too. For more details, [take a look at the run interface documentation](https://cog.run/python/).
 
 Next, add the line `run: "run.py:Runner"` to your `cog.yaml`, so it looks something like this:
 
@@ -1546,15 +1546,15 @@ build:
 
 Cog will use the [nvidia-docker](https://github.com/NVIDIA/nvidia-docker) base image and automatically figure out what versions of CUDA and cuDNN to use based on the version of Python, PyTorch, and Tensorflow that you are using.
 
-For more details, [see the `gpu` section of the `cog.yaml` reference](yaml.md#gpu).
+For more details, [see the `gpu` section of the `cog.yaml` reference](https://cog.run/yaml/#gpu).
 
 ## Next steps
 
 Next, you might want to take a look at:
 
-- [A guide explaining how to deploy a model.](deploy.md)
-- [The reference for `cog.yaml`](yaml.md)
-- [The reference for the Python library](python.md)
+- [A guide explaining how to deploy a model.](https://cog.run/deploy/)
+- [The reference for `cog.yaml`](https://cog.run/yaml/)
+- [The reference for the Python library](https://cog.run/python/)
 
 
 ---
@@ -1563,7 +1563,7 @@ Next, you might want to take a look at:
 
 This guide will walk you through what you can do with Cog by using an example model.
 If you'd rather start from a complete example, browse the
-[examples in the Cog repository](examples.md).
+[examples in the Cog repository](https://cog.run/examples/).
 
 > [!TIP]
 > Using a language model to help you write the code for your new Cog model?
@@ -1572,8 +1572,8 @@ If you'd rather start from a complete example, browse the
 
 ## Prerequisites
 
-- **Cog**. If you haven't already installed Cog, follow the [install instructions in the README](../README.md#install).
-- **macOS, Linux, or Windows 11**. Cog works on macOS and Linux. It also works on Windows 11 with [WSL 2](wsl2/wsl2.md).
+- **Cog**. If you haven't already installed Cog, follow the [install instructions in the README](https://cog.run/#install).
+- **macOS, Linux, or Windows 11**. Cog works on macOS and Linux. It also works on Windows 11 with [WSL 2](https://cog.run/wsl2/wsl2/).
 - **Docker**. Cog uses Docker to create a container for your model. You'll need to [install Docker](https://docs.docker.com/get-docker/) before you can run Cog.
 
 ## Create a project
@@ -1712,7 +1712,7 @@ Note: The first time you run `cog run`, the build process will be triggered to g
 
 We can bake your model's code, the trained weights, and the Docker environment into a Docker image. This image serves an HTTP server, and can be deployed to anywhere that Docker runs to serve real-time inference.
 
-By default, Cog builds on top of a [prebuilt base image](base-images.md) that includes Python and common system libraries. This significantly reduces cold boot times when deploying your model.
+By default, Cog builds on top of a [prebuilt base image](https://cog.run/base-images/) that includes Python and common system libraries. This significantly reduces cold boot times when deploying your model.
 
 ### Exclude files with `.dockerignore`
 
@@ -1782,16 +1782,16 @@ cog push
 The Docker image is now accessible to anyone or any system that has access to this Docker registry.
 
 > [!TIP]
-> `cog push` uses a [prebuilt Cog base image](base-images.md) by default for faster cold boots. If you run into build issues, try disabling it with `--use-cog-base-image=false`.
+> `cog push` uses a [prebuilt Cog base image](https://cog.run/base-images/) by default for faster cold boots. If you run into build issues, try disabling it with `--use-cog-base-image=false`.
 
 ## Next steps
 
 Those are the basics! Next, you might want to take a look at:
 
-- [A guide to help you set up your own model on Cog.](getting-started-own-model.md)
-- [A guide explaining how to deploy a model.](deploy.md)
-- [Reference for `cog.yaml`](yaml.md)
-- [Reference for the Python library](python.md)
+- [A guide to help you set up your own model on Cog.](https://cog.run/getting-started-own-model/)
+- [A guide explaining how to deploy a model.](https://cog.run/deploy/)
+- [Reference for `cog.yaml`](https://cog.run/yaml/)
+- [Reference for the Python library](https://cog.run/python/)
 
 
 ---
@@ -1800,7 +1800,7 @@ Those are the basics! Next, you might want to take a look at:
 
 > [!TIP]
 > For information about how to run the HTTP server,
-> see [our documentation on deploying models](deploy.md).
+> see [our documentation on deploying models](https://cog.run/deploy/).
 
 When you run a Docker image built by Cog,
 it serves an HTTP API for making predictions.
@@ -2053,7 +2053,7 @@ Prefer: respond-async
 Endpoints for creating and canceling a prediction idempotently
 accept a `prediction_id` parameter in their path.
 By default, the server runs one prediction at a time,
-but this can be increased with [`@cog.concurrent(max=N)`](python.md#async-runners-and-concurrency).
+but this can be increased with [`@cog.concurrent(max=N)`](https://cog.run/python/#async-runners-and-concurrency).
 When all prediction slots are in use, the server returns `409 Conflict`.
 The client should ensure prediction slots are available
 before creating a new prediction with a different ID.
@@ -2224,7 +2224,7 @@ Content-Type: application/json
 
 The [OpenAPI](https://swagger.io/specification/) specification of the API,
 which is derived from the input and output types specified in your model's
-[Predictor](python.md) and [Training](training.md) objects.
+[Predictor](https://cog.run/python/) and [Training](https://cog.run/training/) objects.
 
 ### `POST /predictions`
 
@@ -2234,7 +2234,7 @@ The request body is a JSON object with the following fields:
 
 - `input`:
   A JSON object with the same keys as the
-  [arguments to the `run()` function](python.md).
+  [arguments to the `run()` function](https://cog.run/python/).
   Any `File` or `Path` inputs are passed as URLs.
 
 The response body is a JSON object with the following fields:
@@ -2245,7 +2245,7 @@ The response body is a JSON object with the following fields:
 - `metrics`: An object containing prediction metrics.
   Always includes `predict_time` (elapsed seconds).
   May also include custom metrics recorded by the model
-  using [`self.record_metric()`](python.md#metrics).
+  using [`self.record_metric()`](https://cog.run/python/#metrics).
 
 ```http
 POST /predictions HTTP/1.1
@@ -2390,7 +2390,7 @@ the server responds with status `200 OK`.
 Otherwise, the server responds with status `404 Not Found`.
 
 When a prediction is canceled,
-Cog raises [`CancelationException`](python.md#cancelationexception)
+Cog raises [`CancelationException`](https://cog.run/python/#cancelationexception)
 in sync predictors (or `asyncio.CancelledError` in async predictors).
 This exception may be caught by the model to perform necessary cleanup.
 The cleanup should be brief, ideally completing within a few seconds.
@@ -2418,7 +2418,7 @@ Cog plays nicely with Jupyter notebooks.
 
 ## Install the jupyterlab Python package
 
-First, add `jupyterlab` to your `requirements.txt` file and reference it in [`cog.yaml`](yaml.md):
+First, add `jupyterlab` to your `requirements.txt` file and reference it in [`cog.yaml`](https://cog.run/yaml/):
 
 `requirements.txt`:
 
@@ -2443,7 +2443,7 @@ cog exec -p 8888 jupyter lab --allow-root --ip=0.0.0.0
 
 ## Use notebook code in your runner
 
-You can also import a notebook into your Cog [Runner](python.md) file.
+You can also import a notebook into your Cog [Runner](https://cog.run/python/) file.
 
 First, export your notebook to a Python file:
 
@@ -2780,7 +2780,7 @@ index-url = https://username:password@my-private-registry.com
 
 ## `cog.yaml`
 
-In your project's [`cog.yaml`](yaml.md) file, add a setup command to run `pip install` with a secret configuration file mounted to `/etc/pip.conf`.
+In your project's [`cog.yaml`](https://cog.run/yaml/) file, add a setup command to run `pip install` with a secret configuration file mounted to `/etc/pip.conf`.
 
 ```yaml
 build:
@@ -2813,7 +2813,7 @@ Using a secret mount allows the private registry credentials to be securely pass
 This document defines the API of the `cog` Python module, which is used to define the interface for running your model.
 
 > [!TIP]
-> Run [`cog init`](getting-started-own-model.md#initialization) to generate an annotated `run.py` file that can be used as a starting point for setting up your model.
+> Run [`cog init`](https://cog.run/getting-started-own-model/#initialization) to generate an annotated `run.py` file that can be used as a starting point for setting up your model.
 
 > [!TIP]
 > Using a language model to help you write the code for your new Cog model?
@@ -3285,7 +3285,7 @@ class Runner(BaseRunner):
             return self.model(prompt)
 ```
 
-Do not call `set_tracer_provider()` in model code. To customize the Python provider, set `observability.config` to a Python file that defines `create_tracer_provider()`. Cog installs and shuts down the returned provider. See [Custom Python tracing](observability.md#custom-python-tracing).
+Do not call `set_tracer_provider()` in model code. To customize the Python provider, set `observability.config` to a Python file that defines `create_tracer_provider()`. Cog installs and shuts down the returned provider. See [Custom Python tracing](https://cog.run/observability/#custom-python-tracing).
 
 Asyncio tasks inherit the active Python context. Raw threads and child processes need explicit context propagation, and background tasks that outlive a prediction may emit uncorrelated spans.
 
@@ -3293,7 +3293,7 @@ Model-authored attributes and exception details are the model owner's responsibi
 
 ## Cancellation
 
-When a run is canceled (via the [cancel HTTP endpoint](http.md#post-predictionsprediction_idcancel) or a dropped connection), the Cog runtime interrupts the running `run()` function. The exception raised depends on whether the runner is sync or async:
+When a run is canceled (via the [cancel HTTP endpoint](https://cog.run/http/#post-predictionsprediction_idcancel) or a dropped connection), the Cog runtime interrupts the running `run()` function. The exception raised depends on whether the runner is sync or async:
 
 | Runner type             | Exception raised         |
 | ----------------------- | ------------------------ |
@@ -3669,7 +3669,7 @@ Cog's training API allows you to define a fine-tuning interface for an existing 
 
 ## How it works
 
-If you've used Cog before, you've probably seen the [Runner](./python.md) class, which defines the interface for running your model. Cog's training API works similarly: You define a Python function that describes the inputs and outputs of the training process. The inputs are things like training data, epochs, batch size, seed, etc. The output is typically a file with the fine-tuned weights.
+If you've used Cog before, you've probably seen the [Runner](https://cog.run/python/) class, which defines the interface for running your model. Cog's training API works similarly: You define a Python function that describes the inputs and outputs of the training process. The inputs are things like training data, epochs, batch size, seed, etc. The output is typically a file with the fine-tuned weights.
 
 `cog.yaml`:
 
@@ -3699,7 +3699,7 @@ $ cat weights
 hello train
 ```
 
-You can also use classes if you want to run many model trainings and save on setup time. This works the same way as the [Runner](./python.md) class with the only difference being the `train` method.
+You can also use classes if you want to run many model trainings and save on setup time. This works the same way as the [Runner](https://cog.run/python/) class with the only difference being the `train` method.
 
 `cog.yaml`:
 
@@ -3749,7 +3749,7 @@ The `Input()` function takes these keyword arguments:
 - `regex`: For `str` types, the string must match this regular expression.
 - `choices`: For `str` or `int` types, a list of possible values for this input.
 
-Each parameter of the `train()` function must be annotated with a type like `str`, `int`, `float`, `bool`, etc. See [Input and output types](./python.md#input-and-output-types) for the full list of supported types.
+Each parameter of the `train()` function must be annotated with a type like `str`, `int`, `float`, `bool`, etc. See [Input and output types](https://cog.run/python/#input-and-output-types) for the full list of supported types.
 
 Using the `Input` function provides better documentation and validation constraints to the users of your model, but it is not strictly required. You can also specify default values for your parameters using plain Python, or omit default assignment entirely:
 
@@ -3949,7 +3949,7 @@ Open Windows Terminal and enter your WSL 2 VM:
 wsl.exe
 ```
 
-Download and install `cog` inside the VM by following the [Linux install instructions in the README](../../README.md#install).
+Download and install `cog` inside the VM by following the [Linux install instructions in the README](https://cog.run/#install).
 
 Make sure it's available by typing:
 
@@ -4023,7 +4023,7 @@ build:
 run: "run.py:Runner"
 ```
 
-Tip: Run [`cog init`](getting-started-own-model.md#initialization) to generate an annotated `cog.yaml` file that can be used as a starting point for setting up your model.
+Tip: Run [`cog init`](https://cog.run/getting-started-own-model/#initialization) to generate an annotated `cog.yaml` file that can be used as a starting point for setting up your model.
 
 ## `build`
 
@@ -4196,7 +4196,7 @@ When a pre-release `sdk_version` is set, `--pre` is automatically passed to the 
 
 The minimum supported version is `0.16.0`. Specifying an older version will cause `cog build` to fail with an error.
 
-The `COG_SDK_WHEEL` environment variable takes precedence over `sdk_version`. See [Environment variables](./environment.md) for details.
+The `COG_SDK_WHEEL` environment variable takes precedence over `sdk_version`. See [Environment variables](https://cog.run/environment/) for details.
 
 ### `system_packages`
 
@@ -4212,13 +4212,13 @@ build:
 ## `concurrency`
 
 > Added in cog 0.14.0.
-> Deprecated: use [`@cog.concurrent(max=N)`](python.md#async-runners-and-concurrency) on your async `run()` method instead.
+> Deprecated: use [`@cog.concurrent(max=N)`](https://cog.run/python/#async-runners-and-concurrency) on your async `run()` method instead.
 
 This stanza describes the concurrency capabilities of the model. It is still supported for backwards compatibility, but new models should use `@cog.concurrent(max=N)`. It has one option:
 
 ### `max`
 
-The maximum number of concurrent runs the model can process. If this is set, the model must specify an [async `run()` method](python.md#async-runners-and-concurrency).
+The maximum number of concurrent runs the model can process. If this is set, the model must specify an [async `run()` method](https://cog.run/python/#async-runners-and-concurrency).
 
 If both `concurrency.max` and `@cog.concurrent(max=N)` are set, `concurrency.max` takes precedence and is the value baked into the image. Remove `concurrency.max` when migrating to `@cog.concurrent`.
 
@@ -4242,7 +4242,7 @@ observability:
 
 `config` is an optional project-relative Python file for customizing the Python tracer provider. It requires `traces.enabled: true`. The file must define `create_tracer_provider()` returning `opentelemetry.sdk.trace.TracerProvider` and may define `configure_instrumentation()`. Cog installs the returned provider before importing the model and flushes and shuts it down with the worker.
 
-This hook affects model-authored Python spans only. Cog's Rust framework spans continue to use the standard runtime OpenTelemetry configuration. See [Observability](observability.md#custom-python-tracing) for examples and lifecycle details.
+This hook affects model-authored Python spans only. Cog's Rust framework spans continue to use the standard runtime OpenTelemetry configuration. See [Observability](https://cog.run/observability/#custom-python-tracing) for examples and lifecycle details.
 
 The default sampler continues sampled caller traces but does not start new traces. Supported sampler names are `always_on`, `always_off`, `traceidratio`, `parentbased_always_on`, `parentbased_always_off`, and `parentbased_traceidratio`. Ratio samplers require `sampler_arg` as a string between `"0"` and `"1"`.
 
@@ -4274,7 +4274,7 @@ If you don't set this, then a name will be generated from the directory name.
 
 If you set this, then you can run `cog push` without specifying the model name.
 
-If you specify a target when pushing (like `cog push your-username/custom-model-name`), the target will be used and the value of `image` in cog.yaml will be ignored. See [Push to a registry](deploy.md#push-to-a-registry) for target precedence, tagging, and machine-readable output.
+If you specify a target when pushing (like `cog push your-username/custom-model-name`), the target will be used and the value of `image` in cog.yaml will be ignored. See [Push to a registry](https://cog.run/deploy/#push-to-a-registry) for target precedence, tagging, and machine-readable output.
 
 ## `model`
 
@@ -4286,9 +4286,9 @@ For example:
 model: "r8.im/your-username/your-model"
 ```
 
-`cog push` generates a timestamp tag unless you select another tag with a positional target or a [`COG_MODEL*` environment variable](environment.md#model-reference-and-registry-variables). A positional target changes the destination but still publishes a bundle.
+`cog push` generates a timestamp tag unless you select another tag with a positional target or a [`COG_MODEL*` environment variable](https://cog.run/environment/#model-reference-and-registry-variables). A positional target changes the destination but still publishes a bundle.
 
-Managed weights require `model`. Run `cog weights import` before pushing so the target repository contains the required weight manifests. See [Push to a registry](deploy.md#push-to-a-registry) for the repository requirement and output behavior.
+Managed weights require `model`. Run `cog weights import` before pushing so the target repository contains the required weight manifests. See [Push to a registry](https://cog.run/deploy/#push-to-a-registry) for the repository requirement and output behavior.
 
 ## `run`
 
@@ -4302,7 +4302,7 @@ run: "run.py:Runner"
 
 `predict:` is still accepted for existing projects, but it is deprecated. New projects should use `run:`.
 
-See [the Python API documentation for more information](python.md).
+See [the Python API documentation for more information](https://cog.run/python/).
 
 ## `predict`
 
@@ -4314,4 +4314,4 @@ For example:
 predict: "predict.py:Predictor"
 ```
 
-See [the Python API documentation for more information](python.md).
+See [the Python API documentation for more information](https://cog.run/python/).
